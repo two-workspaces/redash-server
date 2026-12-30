@@ -40,7 +40,7 @@
 
 **Custom domain.** Add it to the Redash service in Railway, set `REDASH_HOST` to `https://your-domain`, and redeploy both the Redash and the Worker service.
 
-**Memory and cost.** In our tests the web app used about MEM_WEB and the worker about MEM_WORKER when idle; the whole stack took about MEM_ALL, roughly COST a month at Railway's price of $10 per GB, plus a little CPU and storage. Query results pass through the worker's memory, so give the Worker service 1 GB or more if people load hundreds of thousands of rows. It then also runs more queries at the same time.
+**Memory and cost.** In our tests the web app needed about 350 MB and the worker about 250 MB. With the file cache that Railway counts too, the four services together used 1 to 1.6 GB, roughly $10 to $16 a month at $10 per GB, plus a little CPU and storage; memory limits of 0.5 GB per service keep it near the lower end. Query results pass through the worker's memory, so give the Worker service 1 GB or more if people load hundreds of thousands of rows. With 1 GB it also runs two queries at the same time instead of one.
 
 **Backups.** Your queries, dashboards and data source settings are all in Postgres. Turn on Railway's volume backups for that service, and keep a copy of `REDASH_SECRET_KEY`: without it a restored database can't unlock the data source credentials.
 
