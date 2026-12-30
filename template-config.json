@@ -173,7 +173,7 @@
         },
         "WORKERS_COUNT": {
           "defaultValue": "",
-          "description": "Optional: how many queries run at the same time. Empty: one per 500 MB of memory, 4 at most.",
+          "description": "Optional: how many queries run at the same time. Empty: one per 450 MB of memory, 4 at most.",
           "isOptional": true
         },
         "REDASH_MAIL_SERVER": {

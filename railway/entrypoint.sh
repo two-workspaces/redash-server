@@ -101,7 +101,7 @@ worker)
     tries=$((tries + 1)); nap 5
   done
   if [ -z "${WORKERS_COUNT:-}" ]; then
-    WORKERS_COUNT=$((mb / 500)); [ "$WORKERS_COUNT" -lt 1 ] && WORKERS_COUNT=1; [ "$WORKERS_COUNT" -gt 4 ] && WORKERS_COUNT=4
+    WORKERS_COUNT=$((mb / 450)); [ "$WORKERS_COUNT" -lt 1 ] && WORKERS_COUNT=1; [ "$WORKERS_COUNT" -gt 4 ] && WORKERS_COUNT=4
   fi
   exec python3 "$R/worker.py" "$WORKERS_COUNT"
   ;;
