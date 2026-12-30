@@ -1,0 +1,7 @@
+{
+  "name": "Redash",
+  "short_name": "Redash Server",
+  "description": "SQL dashboards, charts and alerts for your databases, with an admin account",
+  "category": "Analytics",
+  "image": "https://raw.githubusercontent.com/two-workspaces/redash-server/main/icon.svg"
+}

@@ -1,0 +1,308 @@
+{
+  "buckets": {},
+  "services": {
+    "8c2dbc7d-22df-4cbc-825c-1d603c18bf02": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/redash-server/main/icon.svg",
+      "name": "Redash",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/redash-server",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/ping",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumeMounts": {},
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email of the administrator, created on the first boot. Change it to yours before deploying: you sign in with it.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the administrator. Generated; read it here to sign in. Used on the first boot only.",
+          "isOptional": false
+        },
+        "REDASH_ORG_NAME": {
+          "defaultValue": "Redash",
+          "description": "Name of your organization, set on the first boot.",
+          "isOptional": true
+        },
+        "REDASH_HOST": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address people open Redash at, used in links and emails. Set it to your custom domain when you add one.",
+          "isOptional": false
+        },
+        "REDASH_SECRET_KEY": {
+          "defaultValue": "${{secret(48, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts the credentials of your data sources. Generated; keep it, because they can't be read with another one.",
+          "isOptional": false
+        },
+        "REDASH_COOKIE_SECRET": {
+          "defaultValue": "${{secret(48, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs the sign-in sessions. Generated; a new value signs everyone out.",
+          "isOptional": false
+        },
+        "REDASH_DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Redash's own database on the private network; leave as is.",
+          "isOptional": false
+        },
+        "REDASH_REDIS_URL": {
+          "defaultValue": "redis://:${{Redis.REDIS_PASSWORD}}@${{Redis.RAILWAY_PRIVATE_DOMAIN}}:6379/0",
+          "description": "Redis on the private network; leave as is.",
+          "isOptional": false
+        },
+        "REDASH_ROLE": {
+          "defaultValue": "server",
+          "description": "Runs the web app in this service; leave as is.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port Redash listens on; the Railway domain points here. Leave it at 8080.",
+          "isOptional": false
+        },
+        "REDASH_MAIL_SERVER": {
+          "defaultValue": "",
+          "description": "Optional: SMTP server for alerts, invitations and password resets. Railway allows outbound SMTP on the Pro plan and up.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_PORT": {
+          "defaultValue": "587",
+          "description": "SMTP port.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_USE_TLS": {
+          "defaultValue": "true",
+          "description": "STARTTLS, for port 587. For port 465 set this to false and add REDASH_MAIL_USE_SSL=true on both services.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_USERNAME": {
+          "defaultValue": "",
+          "description": "Optional: SMTP user name.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_PASSWORD": {
+          "defaultValue": "",
+          "description": "Optional: SMTP password.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_DEFAULT_SENDER": {
+          "defaultValue": "",
+          "description": "Optional: sender address. Redash treats email as not set up until this has a value.",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Time for the first boot to wait for Postgres and create the tables.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Time for open requests to finish before a redeploy stops the server.",
+          "isOptional": false
+        }
+      }
+    },
+    "839ee663-719d-49d6-bc83-d7d117c56584": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/redash-server/main/icon.svg",
+      "name": "Worker",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/redash-server",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumeMounts": {},
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "variables": {
+        "REDASH_HOST": {
+          "defaultValue": "${{Redash.REDASH_HOST}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": false
+        },
+        "REDASH_SECRET_KEY": {
+          "defaultValue": "${{Redash.REDASH_SECRET_KEY}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": false
+        },
+        "REDASH_COOKIE_SECRET": {
+          "defaultValue": "${{Redash.REDASH_COOKIE_SECRET}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": false
+        },
+        "REDASH_DATABASE_URL": {
+          "defaultValue": "${{Redash.REDASH_DATABASE_URL}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": false
+        },
+        "REDASH_REDIS_URL": {
+          "defaultValue": "${{Redash.REDASH_REDIS_URL}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": false
+        },
+        "REDASH_ROLE": {
+          "defaultValue": "worker",
+          "description": "Runs the scheduler and the query workers in this service; leave as is.",
+          "isOptional": false
+        },
+        "WORKERS_COUNT": {
+          "defaultValue": "",
+          "description": "Optional: how many queries run at the same time. Empty: one per 500 MB of memory, 4 at most.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_SERVER": {
+          "defaultValue": "${{Redash.REDASH_MAIL_SERVER}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_PORT": {
+          "defaultValue": "${{Redash.REDASH_MAIL_PORT}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_USE_TLS": {
+          "defaultValue": "${{Redash.REDASH_MAIL_USE_TLS}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_USERNAME": {
+          "defaultValue": "${{Redash.REDASH_MAIL_USERNAME}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_PASSWORD": {
+          "defaultValue": "${{Redash.REDASH_MAIL_PASSWORD}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": true
+        },
+        "REDASH_MAIL_DEFAULT_SENDER": {
+          "defaultValue": "${{Redash.REDASH_MAIL_DEFAULT_SENDER}}",
+          "description": "Taken from the Redash service; leave as is.",
+          "isOptional": true
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Time for running queries to finish before a redeploy stops them.",
+          "isOptional": false
+        }
+      }
+    },
+    "313c5b26-1ac9-4ad6-b3a4-488634b58d84": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB -c max_wal_size=256MB'"
+      },
+      "volumeMounts": {
+        "d6b7eed9-3958-4819-a9dc-e187647820cf": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "redash",
+          "description": "Database user; leave as is.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password. Set when the volume is empty; changing it here later doesn't change the database.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "redash",
+          "description": "Database name; leave as is.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory on the volume; leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection URL on the private network; leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly.",
+          "isOptional": false
+        }
+      }
+    },
+    "f07a0869-1aa9-49f9-8025-985a283bbe8f": {
+      "icon": "https://devicons.railway.com/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'rm -rf /data/lost+found; exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --dir /data --appendonly yes --save \"\" --maxmemory-policy noeviction'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "source": {
+        "image": "redis:8.12.2-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "52c95b2e-540c-47f9-afec-d931b25c7014": {
+          "mountPath": "/data"
+        }
+      },
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated at deploy.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Lets Redis write its data before a redeploy stops it.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}
